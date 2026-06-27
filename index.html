@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>북돋움 - 마음 처방소</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Pretendard", sans-serif;
+        background-color: #f3f4f6;
+        margin: 0;
+        padding: 0;
+      }
+      .app-container {
+        max-width: 420px;
+        margin: 0 auto;
+        min-height: 100vh;
+        background-color: #ffffff;
+        position: relative;
+        overflow-x: hidden;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Animations */
+      .fade-in {
+        animation: fadeIn 0.5s ease-out forwards;
+      }
+      .slide-up {
+        animation: slideUp 0.5s ease-out forwards;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #e5e7eb;
+        border-radius: 10px;
+      }
+
+      /* Step Container */
+      .step-section {
+        display: none;
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px;
+        padding-bottom: 100px;
+      }
+      .step-section.active {
+        display: block;
+        animation: fadeIn 0.4s ease-out;
+      }
+
+      /* Bottom Nav (Mock) */
+      .bottom-nav {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: 60px;
+        background: white;
+        border-top: 1px solid #f3f4f6;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        padding-bottom: env(safe-area-inset-bottom);
+        z-index: 50;
+      }
+
+      /* Typing indicator */
+      .typing-indicator span {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        background-color: #9ca3af;
+        border-radius: 50%;
+        margin: 0 2px;
+        animation: bounce 1.4s infinite ease-in-out both;
+      }
+      .typing-indicator span:nth-child(1) {
+        animation-delay: -0.32s;
+      }
+      .typing-indicator span:nth-child(2) {
+        animation-delay: -0.16s;
+      }
+      @keyframes bounce {
+        0%,
+        80%,
+        100% {
+          transform: scale(0);
+        }
+        40% {
+          transform: scale(1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <header class="pt-12 pb-4 px-6 bg-white sticky top-0 z-40">
+        <div class="flex justify-between items-center">
+          <h1 class="text-xl font-bold text-gray-800" id="header-title">
+            Step 1. 털어놓음
+          </h1>
+          <div class="flex gap-1" id="step-indicators">
+            <div class="w-2 h-2 rounded-full bg-blue-500"></div>
+            <div class="w-2 h-2 rounded-full bg-gray-200"></div>
+            <div class="w-2 h-2 rounded-full bg-gray-200"></div>
+            <div class="w-2 h-2 rounded-full bg-gray-200"></div>
+            <div class="w-2 h-2 rounded-full bg-gray-200"></div>
+          </div>
+        </div>
+      </header>
+
+      <section id="step1" class="step-section active">
+        <p class="text-sm text-gray-500 mb-6">
+          AI가 당신의 감정과 원인을 따뜻하게 들어줍니다.
+        </p>
+
+        <div class="flex flex-col gap-4 mb-6" id="chat-box">
+          <div class="flex gap-3 slide-up">
+            <div
+              class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-xl shrink-0"
+            >
+              🤖
+            </div>
+            <div
+              class="bg-gray-100 p-4 rounded-2xl rounded-tl-none text-sm text-gray-800 leading-relaxed"
+            >
+              오늘 하루도 정말 고생 많으셨어요. 지금 가장 크게 느껴지는 감정은
+              무엇인가요?
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="emotion-selection"
+          class="grid grid-cols-3 gap-3 slide-up"
+          style="animation-delay: 0.2s"
+        >
+          <button
+            onclick="selectEmotion('우울해요', '🌧️')"
+            class="p-4 bg-white border border-gray-200 rounded-2xl shadow-sm hover:border-blue-400 focus:ring-2 ring-blue-200 transition flex flex-col items-center gap-2"
+          >
+            <span class="text-3xl">🌧️</span
+            ><span class="text-xs font-medium text-gray-700">우울해요</span>
+          </button>
+          <button
+            onclick="selectEmotion('불안해요', '🌪️')"
+            class="p-4 bg-white border border-gray-200 rounded-2xl shadow-sm hover:border-blue-400 focus:ring-2 ring-blue-200 transition flex flex-col items-center gap-2"
+          >
+            <span class="text-3xl">🌪️</span
+            ><span class="text-xs font-medium text-gray-700">불안해요</span>
+          </button>
+          <button
+            onclick="selectEmotion('무기력해요', '🫠')"
+            class="p-4 bg-white border border-gray-200 rounded-2xl shadow-sm hover:border-blue-400 focus:ring-2 ring-blue-200 transition flex flex-col items-center gap-2"
+          >
+            <span class="text-3xl">🫠</span
+            ><span class="text-xs font-medium text-gray-700">무기력해요</span>
+          </button>
+          <button
+            onclick="selectEmotion('화나요', '🌋')"
+            class="p-4 bg-white border border-gray-200 rounded-2xl shadow-sm hover:border-blue-400 focus:ring-2 ring-blue-200 transition flex flex-col items-center gap-2"
+          >
+            <span class="text-3xl">🌋</span
+            ><span class="text-xs font-medium text-gray-700">화나요</span>
+          </button>
+          <button
+            onclick="selectEmotion('평온해요', '🍃')"
+            class="p-4 bg-white border border-gray-200 rounded-2xl shadow-sm hover:border-blue-400 focus:ring-2 ring-blue-200 transition flex flex-col items-center gap-2"
+          >
+            <span class="text-3xl">🍃</span
+            ><span class="text-xs font-medium text-gray-700">평온해요</span>
+          </button>
+          <button
+            onclick="selectEmotion('복잡해요', '🌀')"
+            class="p-4 bg-white border border-gray-200 rounded-2xl shadow-sm hover:border-blue-400 focus:ring-2 ring-blue-200 transition flex flex-col items-center gap-2"
+          >
+            <span class="text-3xl">🌀</span
+            ><span class="text-xs font-medium text-gray-700">복잡해요</span>
+          </button>
+        </div>
+
+        <div id="reason-input-area" class="hidden mt-6 slide-up">
+          <textarea
+            id="user-reason"
+            rows="4"
+            placeholder="어떤 일 때문에 그런 감정이 드셨는지 편하게 적어주세요..."
+            class="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none transition-colors duration-300"
+          ></textarea>
+          <button
+            onclick="submitToAI()"
+            class="w-full mt-3 bg-blue-600 text-white font-semibold py-3.5 rounded-xl hover:bg-blue-700 transition"
+          >
+            마음 전송하기
+          </button>
+        </div>
+
+        <button
+          id="btn-to-step2"
+          onclick="goToStep(2)"
+          class="hidden w-full mt-6 bg-gray-900 text-white font-semibold py-4 rounded-xl shadow-lg hover:bg-gray-800 transition slide-up"
+        >
+          감정 분석 결과 보기 👉
+        </button>
+      </section>
+
+      <section id="step2" class="step-section">
+        <p class="text-sm text-gray-500 mb-6">
+          사용자 스스로 자신의 현재 상태를 차분히 인지하도록 돕습니다.
+        </p>
+
+        <div
+          class="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 rounded-3xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] mb-6 relative overflow-hidden"
+        >
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-base font-bold text-gray-800">오늘의 감정 온도</h3>
+            <button
+              onclick="toggleTempInfo()"
+              class="text-gray-400 hover:text-blue-500 transition"
+              title="알고리즘 산출 방식 보기"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <div
+            id="temp-info-box"
+            class="hidden bg-white/80 backdrop-blur rounded-xl p-3 mb-3 text-[11px] text-gray-600 border border-blue-100 shadow-sm slide-up"
+          >
+            <span class="font-bold text-blue-700"
+              >📊 데이터 기반 산출 알고리즘</span
+            ><br />
+            입력된 텍스트에서 추출한 해시태그(예: #불안, #무기력)의 빈도에
+            부정적 감정 가중치를 곱하여 산출된 실제 온도입니다. (기준 온도:
+            36.5°C)
+          </div>
+
+          <div class="text-3xl font-extrabold text-blue-600 mb-4">24.6°C</div>
+          <div class="w-full bg-white/60 rounded-full h-3 relative">
+            <div
+              class="bg-gradient-to-r from-blue-400 to-red-400 h-3 rounded-full"
+              style="width: 40%"
+            ></div>
+            <div
+              class="absolute top-1/2 left-[40%] transform -translate-y-1/2 -translate-x-1/2 w-5 h-5 bg-white border-4 border-blue-500 rounded-full shadow-md"
+            ></div>
+          </div>
+          <div
+            class="flex justify-between text-[10px] text-gray-500 mt-2 font-medium"
+          >
+            <span>차가움</span><span>따뜻함</span>
+          </div>
+        </div>
+
+        <div
+          class="bg-white p-6 rounded-3xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-gray-100 mb-6"
+        >
+          <h3 class="text-base font-bold text-gray-800 mb-5">
+            감정 레이어 분석
+          </h3>
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-xs text-gray-500 mb-1.5">
+                <span class="font-medium text-gray-700">불안</span
+                ><span class="font-bold text-blue-600">72%</span>
+              </div>
+              <div class="w-full bg-gray-100 rounded-full h-2">
+                <div
+                  class="bg-blue-500 h-2 rounded-full"
+                  style="width: 72%"
+                ></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs text-gray-500 mb-1.5">
+                <span class="font-medium text-gray-700">우울</span
+                ><span class="font-bold text-indigo-500">56%</span>
+              </div>
+              <div class="w-full bg-gray-100 rounded-full h-2">
+                <div
+                  class="bg-indigo-400 h-2 rounded-full"
+                  style="width: 56%"
+                ></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs text-gray-500 mb-1.5">
+                <span class="font-medium text-gray-700">무기력</span
+                ><span class="font-bold text-gray-500">33%</span>
+              </div>
+              <div class="w-full bg-gray-100 rounded-full h-2">
+                <div
+                  class="bg-gray-400 h-2 rounded-full"
+                  style="width: 33%"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="bg-white p-6 rounded-3xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-gray-100 mb-8"
+        >
+          <h3 class="text-base font-bold text-gray-800 mb-4">
+            주요 감정 키워드 (Affect Labeling)
+          </h3>
+          <div class="flex flex-wrap gap-2" id="keyword-tags"></div>
+          <p class="text-[11px] text-gray-400 mt-3">
+            * 감정에 이름을 붙이는 것만으로도 심리적 안정감을 얻을 수 있습니다.
+          </p>
+        </div>
+
+        <button
+          onclick="goToStep(3)"
+          class="w-full bg-gray-900 text-white font-semibold py-4 rounded-xl shadow-lg hover:bg-gray-800 transition"
+        >
+          나를 위한 맞춤 도서 처방받기 📚
+        </button>
+      </section>
+
+      <section id="step3" class="step-section">
+        <p class="text-sm text-gray-500 mb-6">
+          당신의 상황에 깊이 공감하는 책과 문장을 큐레이션합니다.
+        </p>
+
+        <div
+          class="bg-white rounded-3xl shadow-[0_8px_30px_rgba(0,0,0,0.08)] border border-gray-100 mb-6 overflow-hidden"
+        >
+          <div
+            class="bg-[#F8F9FA] pt-8 pb-6 px-6 text-center border-b border-gray-100"
+          >
+            <div
+              class="inline-block px-3 py-1 bg-blue-100 text-blue-700 text-xs font-bold rounded-full mb-4"
+            >
+              오늘의 추천 에세이
+            </div>
+
+            <div
+              class="w-32 h-48 mx-auto shadow-xl rounded-md overflow-hidden mb-5"
+            >
+              <img
+                src="https://image.yes24.com/goods/122541830/XL"
+                alt="보통의 언어들 포레스트 에디션"
+                class="w-full h-full object-cover"
+              />
+            </div>
+
+            <h3 class="text-lg font-bold text-gray-900 mb-1">
+              보통의 언어들 (포레스트 에디션)
+            </h3>
+            <p class="text-xs text-gray-500">김이나 저 | 위즈덤하우스</p>
+          </div>
+
+          <div class="p-6">
+            <div
+              class="relative bg-gray-50 p-4 rounded-2xl mb-5 border border-gray-100 text-center"
+            >
+              <span
+                class="absolute -top-3 left-1/2 transform -translate-x-1/2 text-2xl text-blue-300"
+                >❝</span
+              >
+              <p class="text-sm text-gray-700 leading-relaxed font-medium mt-2">
+                "불안하다는 건, 그만큼 내일을 잘 살아내고 싶다는 마음의
+                증거이기도 해요."
+              </p>
+            </div>
+
+            <p class="text-sm text-gray-600 leading-relaxed mb-5">
+              작사가 김이나가 일상 속 평범한 단어들에서 건져 올린 따뜻한 위로의
+              문장들입니다. 정답이 없어 막막한 당신의 마음에, 작지만 확실한
+              숨구멍이 되어줄 책입니다.
+            </p>
+
+            <h4 class="text-xs font-bold text-gray-800 mb-3">
+              이런 분께 추천해요
+            </h4>
+            <div class="flex flex-wrap gap-2">
+              <span
+                class="px-2 py-1 bg-gray-100 text-gray-600 rounded text-[11px] font-medium"
+                >#진로 고민이 많은 분</span
+              >
+              <span
+                class="px-2 py-1 bg-gray-100 text-gray-600 rounded text-[11px] font-medium"
+                >#불안감을 느끼는 분</span
+              >
+              <span
+                class="px-2 py-1 bg-gray-100 text-gray-600 rounded text-[11px] font-medium"
+                >#잔잔한 위로가 필요한 분</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <button
+          onclick="goToStep(4)"
+          class="w-full bg-gray-900 text-white font-semibold py-4 rounded-xl shadow-lg hover:bg-gray-800 transition"
+        >
+          가까운 도서관에서 찾아보기 🗺️
+        </button>
+      </section>
+
+      <section id="step4" class="step-section">
+        <p class="text-sm text-gray-500 mb-6">
+          주변 도서관의 실시간 재고를 즉시 파악합니다.
+        </p>
+
+        <div
+          class="bg-white rounded-3xl h-60 mb-6 overflow-hidden shadow-inner relative border border-gray-100"
+        >
+          <img
+            src="map_sample.png"
+            alt="map_sample"
+            class="absolute inset-0 w-full h-full object-cover z-10 bg-white"
+          />
+
+          <div
+            class="absolute top-[48%] left-[25%] w-4 h-4 bg-blue-500 rounded-full border-2 border-white shadow-[0_0_12px_rgba(59,130,246,0.9)] z-20 animate-pulse transform -translate-x-1/2 -translate-y-1/2"
+          ></div>
+
+          <div
+            class="absolute top-4 left-0 right-0 flex flex-col items-center justify-center pointer-events-none z-20"
+          >
+            <div
+              class="bg-white/95 backdrop-blur px-4 py-2 rounded-full shadow-md text-xs font-bold text-gray-800 flex items-center gap-2"
+            >
+              <span
+                class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"
+              ></span>
+              현재 위치: 강원대 춘천캠퍼스 인근
+            </div>
+          </div>
+        </div>
+
+        <h3 class="text-sm font-bold text-gray-800 mb-3 ml-1">
+          대출 가능한 도서관 목록
+        </h3>
+        <div class="space-y-3 mb-8">
+          <div
+            class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200 flex justify-between items-center"
+          >
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600"
+              >
+                🎓
+              </div>
+              <div>
+                <h4 class="font-bold text-gray-800 text-sm">
+                  강원대학교 도서관
+                </h4>
+                <p class="text-[11px] text-gray-500">중앙학술정보관 1-3층</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <span
+                class="inline-block px-2 py-1 bg-green-50 text-green-600 text-[10px] font-bold rounded mb-1"
+                >대출 가능</span
+              >
+              <p class="text-[11px] text-gray-400 font-medium">1.2km</p>
+            </div>
+          </div>
+
+          <div
+            class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200 flex justify-between items-center"
+          >
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600"
+              >
+                🏛️
+              </div>
+              <div>
+                <h4 class="font-bold text-gray-800 text-sm">춘천시립도서관</h4>
+                <p class="text-[11px] text-gray-500">은의열람실 (1층)</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <span
+                class="inline-block px-2 py-1 bg-green-50 text-green-600 text-[10px] font-bold rounded mb-1"
+                >대출 가능</span
+              >
+              <p class="text-[11px] text-gray-400 font-medium">2.1km</p>
+            </div>
+          </div>
+        </div>
+
+        <button
+          onclick="goToStep(5)"
+          class="w-full bg-gray-900 text-white font-semibold py-4 rounded-xl shadow-lg hover:bg-gray-800 transition"
+        >
+          기록 완료하고 변화 확인하기 ✨
+        </button>
+      </section>
+
+      <section id="step5" class="step-section">
+        <p class="text-sm text-gray-500 mb-6">
+          성찰의 선순환 구조를 통해 지속 가능한 성장을 돕습니다.
+        </p>
+
+        <div
+          class="bg-[url('https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?q=80&w=1000&auto=format&fit=crop')] bg-cover bg-center rounded-3xl p-6 mb-6 relative overflow-hidden shadow-lg"
+        >
+          <div class="absolute inset-0 bg-black/60"></div>
+          <div class="relative z-10 text-center py-4 px-2">
+            <p
+              class="text-white text-sm sm:text-base font-medium leading-relaxed drop-shadow-md break-keep"
+            >
+              "어제가 얼마나 무겁고 정체되어 있었든 간에, 당신은 언제나 '지금 이
+              순간' 다시 시작할 수 있습니다.<br /><br />
+              <span class="text-blue-200 font-bold"
+                >가볍게 겉옷을 걸치고 도서관까지 걷는 10분이, 당신의 오늘을
+                환기해 줄 거예요.</span
+              >"
+            </p>
+          </div>
+        </div>
+
+        <div
+          class="bg-white p-6 rounded-3xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-gray-100 mb-6"
+        >
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-sm font-bold text-gray-800">감정 변화 추이</h3>
+            <span
+              class="text-[10px] text-blue-600 font-bold bg-blue-50 px-2 py-1 rounded-full"
+              >안정화 진행중</span
+            >
+          </div>
+
+          <div
+            class="h-32 relative flex items-end justify-between px-2 pb-6 border-b border-gray-100"
+          >
+            <div class="flex flex-col items-center w-8">
+              <div class="w-1.5 bg-gray-200 rounded-t h-[2px]"></div>
+            </div>
+            <div class="flex flex-col items-center w-8">
+              <div class="w-1.5 bg-gray-200 rounded-t h-[2px]"></div>
+            </div>
+            <div class="flex flex-col items-center w-8">
+              <div class="w-1.5 bg-gray-200 rounded-t h-[2px]"></div>
+            </div>
+            <div class="flex flex-col items-center w-8">
+              <div class="w-1.5 bg-gray-200 rounded-t h-[2px]"></div>
+            </div>
+            <div class="flex flex-col items-center w-8 relative">
+              <div
+                class="absolute -top-6 text-[10px] font-bold text-blue-600 bg-blue-50 px-1.5 rounded"
+              >
+                32
+              </div>
+              <div
+                class="w-1.5 bg-blue-500 rounded-t h-[32px] shadow-[0_0_10px_rgba(59,130,246,0.5)]"
+              ></div>
+            </div>
+
+            <svg
+              class="absolute inset-0 w-full h-full pointer-events-none"
+              preserveAspectRatio="none"
+              viewBox="0 0 100 100"
+            >
+              <path
+                d="M10,80 L30,80 L50,80 L70,80 L90,48"
+                stroke="#3b82f6"
+                stroke-width="2"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle
+                cx="90"
+                cy="48"
+                r="3"
+                fill="#3b82f6"
+                stroke="white"
+                stroke-width="1.5"
+              />
+            </svg>
+
+            <div
+              class="absolute bottom-0 left-0 w-full flex justify-between px-2 text-[10px] text-gray-400 font-medium"
+            >
+              <span class="w-8 text-center">월</span>
+              <span class="w-8 text-center">화</span>
+              <span class="w-8 text-center">수</span>
+              <span class="w-8 text-center">목</span>
+              <span class="w-8 text-center text-blue-600 font-bold">오늘</span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="bg-white p-6 rounded-3xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] border border-gray-100 mb-8"
+        >
+          <h3 class="text-sm font-bold text-gray-800 mb-4">나의 성장 배지</h3>
+          <div class="flex items-center gap-4 bg-gray-50 p-4 rounded-2xl">
+            <div
+              class="w-14 h-14 bg-yellow-100 rounded-full flex items-center justify-center text-2xl shadow-sm border-2 border-white"
+            >
+              👣
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-gray-800">한걸음 탐험가</h4>
+              <p class="text-[11px] text-gray-500 mt-0.5">
+                자신의 감정을 마주하고 첫걸음을 내디뎠어요.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <button
+          onclick="location.reload()"
+          class="w-full bg-white border-2 border-gray-200 text-gray-700 font-bold py-4 rounded-xl shadow-sm hover:bg-gray-50 transition"
+        >
+          처음으로 돌아가기 ↻
+        </button>
+      </section>
+
+      <nav class="bottom-nav">
+        <div class="flex flex-col items-center text-blue-600">
+          <span class="text-xl">🏠</span
+          ><span class="text-[10px] font-bold mt-1">홈</span>
+        </div>
+        <div class="flex flex-col items-center text-gray-400">
+          <span class="text-xl">📝</span
+          ><span class="text-[10px] font-bold mt-1">기록</span>
+        </div>
+        <div class="flex flex-col items-center text-gray-400">
+          <span class="text-xl">📚</span
+          ><span class="text-[10px] font-bold mt-1">도서관</span>
+        </div>
+        <div class="flex flex-col items-center text-gray-400">
+          <span class="text-xl">👤</span
+          ><span class="text-[10px] font-bold mt-1">마이페이지</span>
+        </div>
+      </nav>
+    </div>
+
+    <script>
+      // 전역 상태 변수
+      let currentEmotion = "";
+      let extractedHashtags = [];
+
+      // Dify API 설정
+      const DIFY_API_KEY = "Bearer app-s7foqLe9myEebT0i6lhfuda2";
+      const DIFY_API_URL = "https://api.dify.ai/v1/chat-messages";
+
+      function goToStep(step) {
+        document
+          .querySelectorAll(".step-section")
+          .forEach((el) => el.classList.remove("active"));
+        document.getElementById(`step${step}`).classList.add("active");
+        window.scrollTo(0, 0);
+
+        const titles = {
+          1: "Step 1. 털어놓음",
+          2: "Step 2. 마주함",
+          3: "Step 3. 처방받음",
+          4: "Step 4. 나아감",
+          5: "Step 5. 연결되는 변화",
+        };
+        document.getElementById("header-title").innerText = titles[step];
+
+        const indicators = document.getElementById("step-indicators").children;
+        for (let i = 0; i < 5; i++) {
+          indicators[i].className =
+            i < step
+              ? "w-2 h-2 rounded-full bg-blue-500 transition-colors duration-300"
+              : "w-2 h-2 rounded-full bg-gray-200 transition-colors duration-300";
+        }
+
+        if (step === 2 && currentEmotion) {
+          let displayEmotion = currentEmotion
+            .replace("해요", "함")
+            .replace("나요", "남")
+            .replace("잡해요", "잡함");
+          const keywordTags = document.getElementById("keyword-tags");
+
+          let tagsHtml = `<span class="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg text-xs font-semibold">#${displayEmotion}</span>`;
+
+          if (extractedHashtags.length > 0) {
+            extractedHashtags.forEach((tag) => {
+              tagsHtml += `\n<span class="px-3 py-1.5 bg-gray-50 text-gray-700 rounded-lg text-xs font-semibold">${tag}</span>`;
+            });
+          }
+
+          keywordTags.innerHTML = tagsHtml;
+        }
+      }
+
+      // 💡 수정사항 3: 감정 온도 정보 토글 함수
+      function toggleTempInfo() {
+        const infoBox = document.getElementById("temp-info-box");
+        if (infoBox.classList.contains("hidden")) {
+          infoBox.classList.remove("hidden");
+        } else {
+          infoBox.classList.add("hidden");
+        }
+      }
+
+      function selectEmotion(emotionText, emoji) {
+        currentEmotion = emotionText;
+        document.getElementById("emotion-selection").style.display = "none";
+
+        const chatBox = document.getElementById("chat-box");
+
+        const userMsg = document.createElement("div");
+        userMsg.className = "flex gap-3 justify-end slide-up";
+        userMsg.innerHTML = `
+            <div class="bg-blue-600 text-white p-3 px-5 rounded-2xl rounded-tr-none text-sm font-medium shadow-sm">${emoji} ${emotionText}</div>
+            <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs shrink-0">나</div>
+        `;
+        chatBox.appendChild(userMsg);
+
+        setTimeout(() => {
+          const aiQuestion = document.createElement("div");
+          aiQuestion.className = "flex gap-3 slide-up";
+          aiQuestion.innerHTML = `
+                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-xl shrink-0">🤖</div>
+                <div class="bg-gray-100 p-4 rounded-2xl rounded-tl-none text-sm text-gray-800 leading-relaxed">
+                    그렇군요. '${emotionText}' 감정을 느끼셨군요. <br>혹시 어떤 일 때문에 그런 마음이 들었는지 편하게 들려주실 수 있나요?
+                </div>
+            `;
+          chatBox.appendChild(aiQuestion);
+          document
+            .getElementById("reason-input-area")
+            .classList.remove("hidden");
+          window.scrollTo({
+            top: document.body.scrollHeight,
+            behavior: "smooth",
+          });
+        }, 800);
+      }
+
+      async function submitToAI() {
+        const textarea = document.getElementById("user-reason");
+        const reasonText = textarea.value.trim();
+
+        if (!reasonText) {
+          textarea.classList.add("border-red-400", "bg-red-50");
+          textarea.placeholder = "내용을 조금이라도 적어주세요!";
+          setTimeout(() => {
+            textarea.classList.remove("border-red-400", "bg-red-50");
+            textarea.placeholder =
+              "어떤 일 때문에 그런 감정이 드셨는지 편하게 적어주세요...";
+          }, 2000);
+          return;
+        }
+
+        document.getElementById("reason-input-area").style.display = "none";
+        const chatBox = document.getElementById("chat-box");
+
+        const userMsg = document.createElement("div");
+        userMsg.className = "flex gap-3 justify-end slide-up";
+        userMsg.innerHTML = `
+            <div class="bg-blue-600 text-white p-4 rounded-2xl rounded-tr-none text-sm leading-relaxed shadow-sm max-w-[85%]">${reasonText}</div>
+            <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs shrink-0">나</div>
+        `;
+        chatBox.appendChild(userMsg);
+
+        const aiLoading = document.createElement("div");
+        aiLoading.id = "ai-loading";
+        aiLoading.className = "flex gap-3 slide-up mt-2";
+        aiLoading.innerHTML = `
+            <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-xl shrink-0">🤖</div>
+            <div class="bg-gray-100 p-4 rounded-2xl rounded-tl-none typing-indicator"><span></span><span></span><span></span></div>
+        `;
+        chatBox.appendChild(aiLoading);
+        window.scrollTo({
+          top: document.body.scrollHeight,
+          behavior: "smooth",
+        });
+
+        try {
+          const aiPrompt = `[현재 감정: ${currentEmotion}] 사용자가 다음 이유로 힘들어합니다: "${reasonText}". 
+            
+            [절대 지시사항 - 반드시 지킬 것]
+            1. 처음부터 끝까지 **무조건 존댓말(해요체, ~습니다/입니다 등)**만 사용하세요. 반말은 단 한 단어도 절대 허용하지 않습니다.
+            2. 절대로 책을 추천하거나, 책 제목을 언급하거나, 해결책을 제시하지 마세요.
+            3. 오로지 사용자의 아픔에 100% 깊이 공감하며, 가장 친하고 다정한 친구가 진심으로 걱정해주듯 따뜻하게 위로하는 말을 3~5문장으로 길고 성의있게 작성하세요.
+            4. 답변의 맨 마지막 줄(엔터 치고 새로운 줄)에는 반드시 사용자의 사연을 요약한 해시태그 2개를 띄어쓰기로 구분하여 적어주세요. (예시: #진로고민 #막막함)`;
+
+          const response = await fetch(DIFY_API_URL, {
+            method: "POST",
+            headers: {
+              Authorization: DIFY_API_KEY,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              inputs: {},
+              query: aiPrompt,
+              response_mode: "blocking",
+              user: "mvp-test-user",
+            }),
+          });
+
+          const data = await response.json();
+          document.getElementById("ai-loading").remove();
+
+          let rawAnswer =
+            data.answer ||
+            "얘기를 나눠주셔서 진심으로 감사합니다. 혼자서 많이 힘드셨겠어요.\n\n#지친마음 #위로가필요해";
+
+          let lines = rawAnswer
+            .split("\n")
+            .filter((line) => line.trim() !== "");
+          let messageText = "";
+
+          let lastLine = lines[lines.length - 1];
+          if (lastLine && lastLine.includes("#")) {
+            extractedHashtags = lastLine
+              .split(" ")
+              .filter((word) => word.includes("#"));
+            messageText = lines.slice(0, lines.length - 1).join("<br><br>");
+          } else {
+            messageText = lines.join("<br><br>");
+            extractedHashtags = [];
+          }
+
+          const aiAnswer = document.createElement("div");
+          aiAnswer.className = "flex gap-3 slide-up";
+          aiAnswer.innerHTML = `
+                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-xl shrink-0">🤖</div>
+                <div class="bg-gray-100 p-4 rounded-2xl rounded-tl-none text-sm text-gray-800 leading-relaxed max-w-[85%]">
+                    ${messageText}
+                </div>
+            `;
+          chatBox.appendChild(aiAnswer);
+
+          document.getElementById("btn-to-step2").classList.remove("hidden");
+          window.scrollTo({
+            top: document.body.scrollHeight,
+            behavior: "smooth",
+          });
+        } catch (error) {
+          console.error("API Error:", error);
+          document.getElementById("ai-loading").remove();
+
+          const errorAnswer = document.createElement("div");
+          errorAnswer.className = "flex gap-3 slide-up";
+          errorAnswer.innerHTML = `
+                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-xl shrink-0">🤖</div>
+                <div class="bg-gray-100 p-4 rounded-2xl rounded-tl-none text-sm text-gray-800 leading-relaxed">
+                    많이 힘드셨겠어요. 깊이 안아드리고 싶습니다. 잠시 숨을 고르고, 당신의 마음을 객관적으로 들여다볼게요.
+                </div>
+            `;
+          chatBox.appendChild(errorAnswer);
+          document.getElementById("btn-to-step2").classList.remove("hidden");
+          window.scrollTo({
+            top: document.body.scrollHeight,
+            behavior: "smooth",
+          });
+        }
+      }
+    </script>
+  </body>
+</html>
